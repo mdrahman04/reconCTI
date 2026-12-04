@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>{% block title %}reconCTI{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@500;600&family=Pixelify+Sans&display=swap" rel="stylesheet">
+{% if standalone %}<style>{{ css|safe }}</style>{% else %}<link rel="stylesheet" href="{{ url_for('static', filename='atlas.css') }}">{% endif %}
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="{{ '#' if standalone else '/' }}" aria-label="reconCTI home">
+      <svg class="radar" viewBox="0 0 28 28" aria-hidden="true" shape-rendering="crispEdges">
+        <rect x="2" y="2" width="24" height="24" fill="#fff"/>
+        <path d="M10 2h8v2h4v2h2v4h2v8h-2v4h-2v2h-4v2h-8v-2H6v-2H4v-4H2v-8h2V6h2V4h4z" fill="none" stroke="#0e5a36" stroke-width="2"/>
+        <path d="M12 8h4v2h2v2h2v4h-2v2h-2v2h-4v-2h-2v-2H8v-4h2v-2h2z" fill="none" stroke="#0e5a36" stroke-width="1"/>
+        <g class="sweep"><rect x="13" y="4" width="2" height="10" fill="#0e5a36"/><rect x="15" y="6" width="2" height="4" fill="#0e5a36" opacity=".45"/></g>
+        <rect x="13" y="13" width="2" height="2" fill="#0b0b0b"/>
+        <rect x="19" y="8" width="2" height="2" fill="#0b0b0b"/>
+      </svg>
+      <code>recon<b>CTI</b></code>
+    </a>
+    {% if not standalone %}
+    <nav class="main" aria-label="Main">
+      <a href="/" class="{{ 'on' if active == 'atlas' }}">Atlas</a>
+      <a href="/scan" class="{{ 'on' if active == 'scan' }}">Scan</a>
+      <a href="/recon" class="{{ 'on' if active == 'recon' }}">Recon</a>
+      <a href="/rules" class="{{ 'on' if active == 'rules' }}">My rules</a>
+      <a href="/history" class="{{ 'on' if active in ('history', 'findings') }}">History</a>
+      <a href="/attack" class="{{ 'on' if active == 'attack' }}">ATT&amp;CK</a>
+      <a href="/pwcheck" class="{{ 'on' if active == 'pwcheck' }}">Passwords</a>
+    </nav>
+    <span class="spacer"></span>
+    <button class="btn ghost small" type="button" id="open-palette" title="Jump to anything">Jump <span class="kbd">Ctrl K</span></button>
+    <nav class="main" aria-label="Help"><a href="/help" class="{{ 'on' if active == 'help' }}">Help</a></nav>
+    {% else %}
+    <span class="spacer"></span><span class="px" style="color:var(--muted)">exported report</span>
+    {% endif %}
+  </div>
+</header>
+<main>
+{% with msgs = get_flashed_messages() if not standalone else [] %}{% if msgs %}<div class="wrap">{% for m in msgs %}<div class="flash" role="status">{{ m }}</div>{% endfor %}</div>{% endif %}{% endwith %}
+{% block content %}{% endblock %}
+</main>
+<footer><div class="wrap">reconCTI runs on your computer; nothing you type here is sent anywhere except the sites you scan.
+MITRE ATT&amp;CK® data © The MITRE Corporation. This work is reproduced and distributed with the permission of The MITRE Corporation.</div></footer>
+{% if not standalone %}
+<dialog class="palette" id="palette" aria-label="Jump to">
+  <input type="text" placeholder="Type a site, a rule, a page…" aria-label="Search">
+  <ul></ul>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>window.RECON = {csrf: {{ csrf|tojson }}};</script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% endif %}
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Atlas · run #{{ run.id }} · reconCTI{% endblock %}
+{% block content %}
+{% set st = run.stats or {} %}{% set vc = st.verdicts or {} %}{% set mo = run.mosaic or {} %}
+<section class="stats" aria-label="Summary">
+  <div class="stat"><div class="l">Needs you</div><div class="n" id="n-open">{{ tasks.open|length }}</div><div class="s">tasks open</div></div>
+  <div class="stat"><div class="l">Compromise</div><div class="n">{{ vc.get('compromise', 0) }}</div><div class="s">passwords or breach data</div></div>
+  <div class="stat"><div class="l">Violations</div><div class="n">{{ vc.get('violation', 0) }}</div><div class="s">where you said no</div></div>
+  <div class="stat"><div class="l">Unexpected</div><div class="n">{{ vc.get('unexpected', 0) }}</div><div class="s">no rule yet</div></div>
+  <div class="stat"><div class="l">Allowed</div><div class="n">{{ vc.get('expected', 0) }}</div><div class="s">kept quiet</div></div>
+  <div class="stat"><div class="l">Mosaic risk</div><div class="n">{{ mo.score or 0 }}<span style="font-size:15px;color:var(--muted)">/100</span></div><div class="s">{{ (mo.chains or [])|length }} attack chain(s)</div></div>
+  <div class="stat"><div class="l">Read</div><div class="n">{{ st.pages or 0 }}</div><div class="s">pages{% if st.ocr_pages %} · {{ st.ocr_pages }} via OCR{% endif %}{% if st.logged_in %} · {{ st.logged_in|length }} logged in{% endif %}</div></div>
+</section>
+<section class="atlas">
+  <div class="graph-wrap">
+    <div class="graph-tools">
+      <button class="btn small" type="button" data-filter="all" aria-pressed="true">Everything</button>
+      <button class="btn small" type="button" data-filter="needs">Needs you</button>
+      <button class="btn small" type="button" id="sim-toggle" aria-pressed="false" title="Click sites to see which attack chains break if your data is removed there">Simulate removal</button>
+    </div>
+    <div class="sim-note" id="sim-note" hidden></div>
+    <svg id="graph" role="img" aria-label="Your data and the sites that show it"></svg>
+    <div class="legend" aria-hidden="true">
+      <span><svg viewBox="0 0 28 8"><line x1="0" y1="4" x2="28" y2="4" stroke="#0b0b0b" stroke-width="4"/></svg>compromise</span>
+      <span><svg viewBox="0 0 28 8"><line x1="0" y1="4" x2="28" y2="4" stroke="#0e5a36" stroke-width="3"/></svg>violation</span>
+      <span><svg viewBox="0 0 28 8"><line x1="0" y1="4" x2="28" y2="4" stroke="#0e5a36" stroke-width="2" stroke-dasharray="4 3"/></svg>unexpected</span>
+      <span><svg viewBox="0 0 28 8"><line x1="0" y1="4" x2="28" y2="4" stroke="#cfe0d6" stroke-width="2"/></svg>allowed</span>
+    </div>
+  </div>
+  <aside class="side">
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="todo">To do</button>
+      <button role="tab" aria-selected="false" data-tab="chains">Chains</button>
+      <button role="tab" aria-selected="false" data-tab="detail">Site</button>
+      <button role="tab" aria-selected="false" data-tab="ask">Ask</button>
+    </div>
+    <div class="pane" data-pane="todo">
+      <p style="margin-top:0">{{ greeting }}</p>
+      <div id="tasks"></div>
+      <p style="font-size:13px"><a href="/run/{{ run.id }}/findings">All {{ (st.verdicts or {}).values()|sum }} findings</a> · <a href="/run/{{ run.id }}/export.pdf">PDF report</a> · <a href="/run/{{ run.id }}/export.html">HTML</a> · <a href="/run/{{ run.id }}/export.json">JSON</a></p>
+    </div>
+    <div class="pane" data-pane="chains" hidden>
+      <p class="lede" style="font-size:13px;margin-bottom:12px">{{ mo.note or "Pieces that are harmless alone can complete an attack when combined. Select a chain to see it on the map." }}</p>
+      <div id="chains"></div>
+    </div>
+    <div class="pane detail" data-pane="detail" hidden><div id="detail"><div class="empty">Click a site on the map.</div></div></div>
+    <div class="pane" data-pane="ask" hidden>
+      <form id="ask-form" class="form-row" style="margin-top:0">
+        <input type="text" name="q" placeholder="What changed since last time?" style="flex:1;min-width:0" aria-label="Question">
+        <button class="btn small primary">Ask</button>
+      </form>
+      <div class="chips">
+        <button class="chip" type="button" data-q="What should I do first?">What first?</button>
+        <button class="chip" type="button" data-q="What changed since last time?">What changed?</button>
+        <button class="chip" type="button" data-q="Why is this a risk if each site is fine?">Why a chain?</button>
+        <button class="chip" type="button" data-q="Is that really me?">Namesakes?</button>
+      </div>
+      <div id="answers"></div>
+    </div>
+  </aside>
+</section>
+<script type="application/json" id="atlas-data">{{ client|safe }}</script>
+{% endblock %}
+{% block scripts %}<script>window.RECON && RECON.atlas && RECON.atlas();</script>{% endblock %}

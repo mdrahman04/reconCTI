@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}ATT&CK · reconCTI{% endblock %}
+{% block content %}
+<div class="wrap page">
+<h1 class="px">MITRE ATT&amp;CK</h1>
+<p class="lede">Loaded: {{ kb }}. reconCTI keeps a local copy and refreshes it from MITRE every 30 days.</p>
+<div class="form-row">
+  <form method="get" action="/attack" class="form-row" style="margin:0"><input type="text" name="q" value="{{ q }}" placeholder="T1589 or phishing" aria-label="Search techniques"><button class="btn small">Search</button></form>
+  <form method="post" action="/attack/update" style="margin:0"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="source" value="github"><button class="btn small ghost">Update now</button></form>
+</div>
+{% if q %}
+{% if not results %}<div class="empty">No technique matches “{{ q }}”.</div>{% else %}
+<div class="scroll"><table class="data"><tr><th>ID</th><th>Technique</th><th>Tactics</th><th>Mitigations</th></tr>
+{% for t in results %}<tr><td><a href="{{ t.url }}" target="_blank" rel="noreferrer">{{ t.id }}</a></td><td>{% if t.parent_name %}{{ t.parent_name }}: {% endif %}{{ t.name }}</td><td>{{ t.tactics|join(', ') }}</td><td style="color:var(--muted)">{% for m in t.mitigations %}<a href="{{ m.url }}" target="_blank" rel="noreferrer">{{ m.id }}</a> {{ m.name }}{% if not loop.last %}; {% endif %}{% endfor %}</td></tr>{% endfor %}
+</table></div>{% endif %}
+{% endif %}
+</div>
+{% endblock %}

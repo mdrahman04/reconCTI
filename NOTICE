@@ -1,0 +1,39 @@
+reconCTI
+Copyright (c) Mohammed Mahir Rahman. Licensed under the MIT License (see LICENSE).
+
+This product includes data from MITRE ATT&CK®.
+
+© The MITRE Corporation. This work is reproduced and distributed with the
+permission of The MITRE Corporation.
+
+MITRE ATT&CK Terms of Use (https://attack.mitre.org/resources/legal-and-branding/terms-of-use/):
+
+  LICENSE
+  The MITRE Corporation (MITRE) hereby grants you a non-exclusive, royalty-free
+  license to use ATT&CK® for research, development, and commercial purposes.
+  Any copy you make for such purposes is authorized provided that you reproduce
+  MITRE's copyright designation and this license in any such copy.
+
+  DISCLAIMERS
+  ALL DOCUMENTS AND THE INFORMATION CONTAINED THEREIN ARE PROVIDED ON AN "AS IS"
+  BASIS AND THE CONTRIBUTOR, THE ORGANIZATION HE/SHE REPRESENTS OR IS SPONSORED BY
+  (IF ANY), THE MITRE CORPORATION, ITS BOARD OF TRUSTEES, OFFICERS, AGENTS, AND
+  EMPLOYEES, DISCLAIM ALL WARRANTIES, EXPRESS OR IMPLIED, INCLUDING BUT NOT
+  LIMITED TO ANY WARRANTY THAT THE USE OF THE INFORMATION THEREIN WILL NOT
+  INFRINGE ANY RIGHTS OR ANY IMPLIED WARRANTIES OF MERCHANTABILITY OR FITNESS FOR
+  A PARTICULAR PURPOSE.
+
+ATT&CK® and MITRE ATT&CK® are registered trademarks of The MITRE Corporation.
+
+Fonts (reconcti/data/fonts): DejaVu Serif and DejaVu Sans Mono, used in the PDF
+reports. Bitstream Vera / DejaVu fonts licence: see
+reconcti/data/fonts/LICENSE-DejaVu.txt. The fonts are free to use, copy and
+redistribute.
+
+Built-in AI model: all-MiniLM-L6-v2 (sentence-transformers), Apache License 2.0.
+It is downloaded on first use from Hugging Face (or the npm mirror of the same
+files) and checked against pinned SHA-256 hashes; it is not redistributed in
+this repository.
+
+The browser demo (docs/index.html) loads Pyodide (Mozilla Public License 2.0)
+from the jsDelivr CDN at run time; it is not redistributed in this repository.

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Password check · reconCTI{% endblock %}
+{% block content %}
+<div class="wrap page">
+<h1 class="px">Has this password leaked?</h1>
+<p class="lede">Only the first 5 characters of the password's SHA-1 hash are sent to Have I Been Pwned. The password never leaves this computer and is not stored.</p>
+<form method="post" class="form-row panel" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <input type="password" name="password" aria-label="Password" placeholder="Password" style="flex:1;min-width:200px" autocomplete="off">
+  <button class="btn primary">Check</button>
+</form>
+{% if result %}
+<div class="panel">{% if result.error %}{{ result.error }}{% elif result.count %}<b>Seen {{ '{:,}'.format(result.count) }} times in breaches.</b> Stop using it anywhere and change it where you have.{% else %}<b>Not found in known breaches.</b> That does not make it strong; a password manager is still the best fix.{% endif %}</div>
+{% endif %}
+</div>
+{% endblock %}

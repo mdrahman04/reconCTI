@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Case #{{ case.id }} · Recon · reconCTI{% endblock %}
+{% block content %}
+{% set st = case.stats or {} %}{% set t = case.targets or {} %}
+<div class="wrap page">
+<h1 class="px">Case #{{ case.id }}: {{ case.title }}</h1>
+{% if case.status == 'running' %}
+  <p class="lede" id="case-status">Searching and reading public pages…</p>
+  <div class="progress" id="case-progress" aria-hidden="true">{% for i in range(24) %}<i></i>{% endfor %}</div>
+  <div class="form-row"><button class="btn" type="button" id="stop-case">Stop</button></div>
+  <pre class="log" id="log" aria-label="Recon log"></pre>
+{% else %}
+  <p class="lede">Started {{ case.started|ts }} · finished {{ case.finished|ts }} · {{ case.status }}{% if t.goal %} · looking for: {{ t.goal }}{% endif %}</p>
+  <div class="form-row">
+    <a class="btn primary" href="/recon/{{ case.id }}/report.pdf">PDF report</a>
+    <a class="btn" href="/recon/{{ case.id }}/evidence.zip">Evidence pack (.zip)</a>
+    <a class="btn ghost" href="/recon/{{ case.id }}/export.json">JSON</a>
+    <a class="btn ghost" href="/recon">New case</a>
+  </div>
+</div>
+<section class="stats" aria-label="Summary">
+  <div class="stat"><div class="l">Pages read</div><div class="n">{{ st.pages or 0 }}</div><div class="s">{{ st.pages_failed or 0 }} failed · {{ st.skipped_login or 0 }} behind a login</div></div>
+  <div class="stat"><div class="l">With targets</div><div class="n">{{ evidence|length }}</div><div class="s">on {{ sites|length }} site(s)</div></div>
+  <div class="stat"><div class="l">Linked</div><div class="n">{{ evidence|selectattr('n_targets', 'ge', 2)|list|length }}</div><div class="s">pages showing 2+ targets</div></div>
+  <div class="stat"><div class="l">Searches</div><div class="n">{{ (st.search or {}).queries or 0 }}</div><div class="s">{{ 'web search' if st.search else 'start pages only' }}</div></div>
+</section>
+<div class="wrap page" style="padding-top:12px">
+  <h2 class="px" style="margin-top:6px">Targets</h2>
+  <div class="scroll"><table class="data"><tr><th>Type</th><th>Value</th><th>Pages</th></tr>
+  {% for aid, l in labels.items() %}<tr><td>{{ l.label }}</td><td>{{ l.value }}</td><td>{{ (st.targets_found or {}).get(aid, 0) }}</td></tr>{% endfor %}
+  </table></div>
+
+  <h2 class="px">Evidence by site</h2>
+  <p class="lede">Pages showing several targets together come first. A page with one name only may be about someone else with the same name.
+  Times are when the page was read (UTC); the SHA-256 is of exactly what the server sent.</p>
+  {% if not sites %}<div class="empty">No page read in this case showed any of the targets.</div>{% endif %}
+  {% for host, evs in sites %}
+  <div class="panel">
+    <h3 class="site-h">{{ host }} <span class="tag">{{ evs[0].category or 'other' }}</span> <span class="muted">{{ evs|length }} page(s)</span></h3>
+    {% for e in evs %}
+    <div class="ev">
+      <div><b>{{ e.title or '(no title)' }}</b>{% if e.n_targets >= 2 %} <span class="tag on">{{ e.n_targets }} targets together</span>{% endif %}</div>
+      <div class="url"><a href="{{ e.url }}" target="_blank" rel="noreferrer noopener">{{ e.url }}</a></div>
+      <div class="muted small">read {{ e.fetched|utc }}{% if e.last_modified %} · server says last modified {{ e.last_modified }}{% endif %}{% if e.source %} · {{ e.source }}{% endif %}{% if e.relevance is not none %} · AI relevance {{ '%.2f'|format(e.relevance) }}{% endif %}</div>
+      {% if e.sha256 %}<div class="mono small">SHA-256 {{ e.sha256 }}</div>{% endif %}
+      <div class="chips" style="margin:6px 0">{% for m in e.matched %}<span class="chip static">{{ m.value or m.target }} · {{ m.label }}{% if m.count > 1 %} ×{{ m.count }}{% endif %}</span>{% endfor %}</div>
+      {% for x in e.excerpts %}<div class="snip quote">{{ x }}</div>{% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endfor %}
+  {% if st.targets_missing %}<p class="lede">Not found on any page read: {{ st.targets_missing|join(', ') }}.</p>{% endif %}
+  <details style="margin-top:20px"><summary class="lbl" style="cursor:pointer">Run log</summary><pre class="log">{{ case.log }}</pre></details>
+  <p class="hint">{{ lawful_use }}</p>
+{% endif %}
+</div>
+{% endblock %}
+{% block scripts %}{% if case.status == 'running' %}<script>RECON.recon({{ case.id }});</script>{% endif %}{% endblock %}

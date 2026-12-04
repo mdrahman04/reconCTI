@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Try reconCTI in your browser: declare where your data may and may not appear, and see how the engine judges real-looking pages.">
+<title>reconCTI · try it in your browser</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@500;600&family=Pixelify+Sans&display=swap" rel="stylesheet">
+<style>
+/*__CSS__*/
+/* demo page */
+.hero { padding-block: 34px 10px; }
+.hero h1 { font: 400 40px/1.1 var(--pixel); margin: 0 0 10px; }
+.tag { font: 13px var(--pixel); border: 2px dashed var(--green); color: var(--green); padding: 1px 8px; }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+.cols > .panel { margin: 0; }
+.step { font: 400 20px var(--pixel); margin: 0 0 4px; }
+.sample { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; align-items: start; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.sample label { cursor: pointer; }
+.sample .u { font: 12.5px var(--code); word-break: break-all; }
+.sample .d { grid-column: 2; font-size: 12.5px; color: var(--muted); }
+.sample details { grid-column: 2; }
+.sample details pre { font: 12px/1.45 var(--code); white-space: pre-wrap; background: var(--tint-2); padding: 8px; margin: 4px 0 0; max-height: 180px; overflow: auto; }
+#policy { min-height: 300px; }
+#own-text { min-height: 110px; }
+.status { font: 14px var(--pixel); color: var(--muted); }
+.status.ok { color: var(--green); }
+.results { margin-top: 24px; }
+.mini { display: grid; grid-template-columns: minmax(0, 1fr) 380px; border: 2px solid var(--ink); }
+.mini .graph-wrap { min-height: 480px; }
+.mini #graph { min-height: 480px; }
+.mini .pane { max-height: 520px; }
+.adds { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.adds .panel { margin: 0; }
+.adds h3 { font: 400 17px var(--pixel); margin: 0 0 4px; }
+.adds p { margin: 0; font-size: 13.5px; color: var(--muted); }
+pre.cmd { font: 13px/1.6 var(--code); background: var(--ink); color: var(--paper); padding: 14px 16px; overflow-x: auto; margin: 10px 0; }
+@media (max-width: 960px) { .cols, .mini { grid-template-columns: 1fr; } .mini .graph-wrap { border-right: none; border-bottom: 1px solid var(--line); } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <span class="brand" aria-label="reconCTI">
+      <svg class="radar" viewBox="0 0 28 28" aria-hidden="true" shape-rendering="crispEdges">
+        <rect x="2" y="2" width="24" height="24" fill="#fff"/>
+        <path d="M10 2h8v2h4v2h2v4h2v8h-2v4h-2v2h-4v2h-8v-2H6v-2H4v-4H2v-8h2V6h2V4h4z" fill="none" stroke="#0e5a36" stroke-width="2"/>
+        <path d="M12 8h4v2h2v2h2v4h-2v2h-2v2h-4v-2h-2v-2H8v-4h2v-2h2z" fill="none" stroke="#0e5a36" stroke-width="1"/>
+        <g class="sweep"><rect x="13" y="4" width="2" height="10" fill="#0e5a36"/><rect x="15" y="6" width="2" height="4" fill="#0e5a36" opacity=".45"/></g>
+        <rect x="13" y="13" width="2" height="2" fill="#0b0b0b"/><rect x="19" y="8" width="2" height="2" fill="#0b0b0b"/>
+      </svg>
+      <code>recon<b>CTI</b></code>
+    </span>
+    <span class="tag">beta · in your browser</span>
+    <span class="spacer"></span>
+    <nav class="main" aria-label="Page">
+      <a href="#try">Try it</a><a href="#full">Full tool</a><a href="#install">Install</a>/*__REPO_LINK__*/
+    </nav>
+  </div>
+</header>
+<main>
+<section class="wrap hero">
+  <h1>Your name on your university page is fine.<br>On a paste site, it isn't.</h1>
+  <p class="lede">Most exposure scanners shout "leaked!" at every match. reconCTI asks where you <em>expect</em> each piece of your data to appear and where it must <em>never</em> appear, then judges every page against those rules, links what it finds into attack chains, and maps each one to MITRE ATT&amp;CK.</p>
+  <p class="lede" style="margin-bottom:6px">This page runs reconCTI's real detection engine in your browser. Nothing you type is sent anywhere. Start with the made-up person below, or put in your own details.</p>
+  <p class="status" id="status" role="status">Loading the engine (about 10 MB, first visit only)…</p>
+</section>
+
+<section class="wrap" id="try">
+  <div class="cols">
+    <div class="panel">
+      <p class="step">1 · Your data and your rules</p>
+      <p style="font-size:13.5px;color:var(--muted);margin-top:0">Each piece of data lists where it is <b>expected</b> and where it is <b>forbidden</b>. Pick from common choices below, or edit the text.</p>
+      <div class="form-row" style="margin-top:0">
+        <label for="attr-pick" class="lbl">Suggestions for</label>
+        <select id="attr-pick" disabled></select>
+      </div>
+      <div class="lbl">Allowed here</div><div class="chips" id="chips-allow"></div>
+      <div class="lbl">Never here</div><div class="chips" id="chips-block"></div>
+      <textarea id="policy" spellcheck="false" aria-label="Rules (YAML)"></textarea>
+      <div class="form-row"><button class="btn small ghost" type="button" id="reset-policy">Reset to the sample person</button><span id="policy-msg" style="font-size:13px"></span></div>
+    </div>
+    <div class="panel">
+      <p class="step">2 · Pages to check</p>
+      <p style="font-size:13.5px;color:var(--muted);margin-top:0">Sample pages about the made-up person. The installed tool finds and reads pages itself; a browser page can't fetch other sites, so here you paste text instead.</p>
+      <div id="samples"></div>
+      <div class="lbl" style="margin-top:14px">Add your own page</div>
+      <input type="text" id="own-url" placeholder="https://where-you-found-it.example/page" style="width:100%;margin:4px 0" aria-label="Page address">
+      <textarea id="own-text" placeholder="Paste the page text here" aria-label="Page text"></textarea>
+    </div>
+  </div>
+  <div class="form-row" style="margin-top:16px"><button class="btn primary" id="run" disabled>Run the check</button><span id="run-msg" class="status"></span></div>
+
+  <div class="results" id="results" hidden>
+    <section class="stats panel" style="padding:0" id="stats"></section>
+    <div class="mini">
+      <div class="graph-wrap"><svg id="graph" role="img" aria-label="Your data and the sites that show it"></svg>
+        <div class="legend" aria-hidden="true">
+          <span><svg viewBox="0 0 28 8"><line x1="0" y1="4" x2="28" y2="4" stroke="#0b0b0b" stroke-width="4"/></svg>compromise</span>
+          <span><svg viewBox="0 0 28 8"><line x1="0" y1="4" x2="28" y2="4" stroke="#0e5a36" stroke-width="3"/></svg>violation</span>
+          <span><svg viewBox="0 0 28 8"><line x1="0" y1="4" x2="28" y2="4" stroke="#0e5a36" stroke-width="2" stroke-dasharray="4 3"/></svg>unexpected</span>
+          <span><svg viewBox="0 0 28 8"><line x1="0" y1="4" x2="28" y2="4" stroke="#cfe0d6" stroke-width="2"/></svg>allowed</span>
+        </div>
+      </div>
+      <aside class="side"><div class="tabs"><button aria-selected="true" type="button">Attack chains</button></div><div class="pane" id="chains"></div></aside>
+    </div>
+    <h2 class="px">Findings</h2>
+    <div id="findings"></div>
+  </div>
+</section>
+
+<section class="wrap" id="full">
+  <h2 class="px">What the installed tool adds</h2>
+  <div class="adds">
+    <div class="panel"><h3>Finds the pages</h3><p>Crawls your sites, searches the web and the dark web (Ahmia, through Tor), and checks breach databases.</p></div>
+    <div class="panel"><h3>Reads images</h3><p>Text inside screenshots, scanned PDFs and photos is read with on-device OCR.</p></div>
+    <div class="panel"><h3>Logs in for you</h3><p>When a page needs a login, it asks. You log in once in a browser window or type details; nothing is saved, and it only reads.</p></div>
+    <div class="panel"><h3>Watches over time</h3><p>Scheduled scans show what is new and what has been taken down since last time.</p></div>
+    <div class="panel"><h3>Fixes, not just alerts</h3><p>One-click allow or forbid, drafted GDPR and CCPA removal requests, and a removal simulator for attack chains.</p></div>
+    <div class="panel"><h3>Live ATT&amp;CK, local AI</h3><p>The full, current ATT&amp;CK knowledge base, and an optional free local model (Ollama) to double-check matches.</p></div>
+  </div>
+</section>
+
+<section class="wrap" id="install">
+  <h2 class="px">Install</h2>
+  <p class="lede">Python 3.9 or newer on Windows, macOS or Linux.</p>
+<pre class="cmd">pip install "reconcti[all] @ git+/*__REPO_GIT__*/"
+reconcti demo        # safe scan of a made-up person on local test sites
+reconcti init        # set up your own data and rules
+reconcti web         # open the Atlas at http://127.0.0.1:8777</pre>
+</section>
+</main>
+<footer><div class="wrap">reconCTI beta demo. Runs on <a href="https://pyodide.org" rel="noreferrer">Pyodide</a>; nothing leaves your browser. Sample data is fictional.
+MITRE ATT&amp;CK® data © The MITRE Corporation. This work is reproduced and distributed with the permission of The MITRE Corporation.</div></footer>
+
+<script type="application/json" id="bundle">/*__BUNDLE__*/</script>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+(function () {
+  'use strict';
+  var B = JSON.parse(document.getElementById('bundle').textContent);
+  var py, mod, state = {attrs: [], sugg: {}, pick: null};
+  var $ = function (s, el) { return (el || document).querySelector(s); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]; }); }
+  var LABEL = {compromise: 'compromise', violation: 'violation', unexpected: 'unexpected', expected: 'allowed', not_you: 'not you'};
+  var status = $('#status');
+
+  // ---------- samples
+  $('#samples').innerHTML = B.samples.map(function (s, i) {
+    return '<div class="sample"><input type="checkbox" id="s' + i + '" checked><label for="s' + i + '" class="u">' + esc(s.url) + '</label>' +
+      '<div class="d">' + esc(s.about) + '</div><details><summary style="font-size:12.5px;cursor:pointer">show text</summary><pre>' + esc(s.text) + '</pre></details></div>';
+  }).join('');
+  $('#policy').value = B.policy;
+  $('#reset-policy').addEventListener('click', function () { $('#policy').value = B.policy; reload(); });
+
+  // ---------- engine
+  async function boot() {
+    try {
+      py = await loadPyodide({indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/'});
+      await py.loadPackage('pyyaml');
+      py.FS.mkdirTree('/home/pyodide/reconcti');
+      Object.keys(B.sources).forEach(function (n) { py.FS.writeFile('/home/pyodide/reconcti/' + n, B.sources[n]); });
+      py.runPython('import sys; sys.path.insert(0, "/home/pyodide")');
+      mod = py.pyimport('reconcti.pagesdemo');
+      mod.set_categories(JSON.stringify(B.categories));
+      status.textContent = 'Engine ready. reconCTI ' + B.version + ' running in your browser.';
+      status.classList.add('ok');
+      reload();
+      $('#run').disabled = false;
+    } catch (e) {
+      status.textContent = 'The engine could not load (' + e.message + '). Check your connection, or install the tool.';
+    }
+  }
+
+  function reload() {
+    if (!mod) return;
+    var r = JSON.parse(mod.load($('#policy').value));
+    var msg = $('#policy-msg');
+    if (r.error) { msg.textContent = r.error; msg.style.color = 'var(--ink)'; $('#run').disabled = true; return; }
+    msg.textContent = r.attrs.length + ' piece(s) of data for ' + r.owner; msg.style.color = 'var(--muted)';
+    $('#run').disabled = false;
+    state.attrs = r.attrs; state.sugg = r.suggestions;
+    var sel = $('#attr-pick'); sel.disabled = false;
+    if (!state.pick || !state.sugg[state.pick]) state.pick = r.attrs.length ? r.attrs[0].id : null;
+    sel.innerHTML = r.attrs.map(function (a) { return '<option value="' + esc(a.id) + '"' + (a.id === state.pick ? ' selected' : '') + '>' + esc(a.id) + ' (' + esc(a.kind) + ')</option>'; }).join('');
+    chips();
+  }
+  $('#attr-pick').addEventListener('change', function (e) { state.pick = e.target.value; chips(); });
+  var pt; $('#policy').addEventListener('input', function () { clearTimeout(pt); pt = setTimeout(reload, 400); });
+
+  function chips() {
+    var s = state.sugg[state.pick]; if (!s) return;
+    function one(it, side) {
+      var tip = it.why + (!it.on && (side === 'allow' ? s.default_allow : s.default_block).indexOf(it.rule) >= 0 ? ' (commonly chosen)' : '');
+      return '<button type="button" class="chip' + (side === 'allow' ? ' allow' : '') + '" data-side="' + side + '" data-rule="' + esc(it.rule) +
+        '" aria-pressed="' + (it.on ? 'true' : 'false') + '" title="' + esc(tip) + '">' + esc(it.label) + '</button>';
+    }
+    $('#chips-allow').innerHTML = s.allow.map(function (i) { return one(i, 'allow'); }).join('') || '<span style="font-size:13px;color:var(--muted)">No common places for this kind of data.</span>';
+    $('#chips-block').innerHTML = s.block.map(function (i) { return one(i, 'block'); }).join('');
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.chip[data-side]'); if (!b || !mod) return;
+    var on = b.getAttribute('aria-pressed') !== 'true';
+    $('#policy').value = mod.toggle(state.pick, b.dataset.rule, b.dataset.side, on);
+    reload();
+  });
+
+  // ---------- run
+  $('#run').addEventListener('click', function () {
+    var pages = [];
+    B.samples.forEach(function (s, i) { if ($('#s' + i).checked) pages.push({url: s.url, text: s.text, content_type: s.content_type}); });
+    var ot = $('#own-text').value.trim();
+    if (ot) {
+      var u = $('#own-url').value.trim() || 'https://pasted.example/page';
+      if (!/^https?:\/\//.test(u)) u = 'https://' + u;
+      if (/<\w+[^>]*>/.test(ot)) { var d = new DOMParser().parseFromString(ot, 'text/html'); ot = d.body.innerText || d.body.textContent; }
+      pages.push({url: u, text: ot, content_type: 'text/html'});
+    }
+    if (!pages.length) { $('#run-msg').textContent = 'Pick at least one page.'; return; }
+    $('#run-msg').textContent = 'Checking ' + pages.length + ' page(s)…';
+    setTimeout(function () {
+      var t0 = performance.now();
+      var r = JSON.parse(mod.scan(JSON.stringify(pages)));
+      $('#run-msg').textContent = r.findings.length + ' finding(s) in ' + Math.round(performance.now() - t0) + ' ms.';
+      render(r);
+    }, 30);
+  });
+
+  function render(r) {
+    $('#results').hidden = false;
+    var c = r.counts;
+    $('#stats').innerHTML = [['compromise', 'passwords or breach data'], ['violation', 'where you said no'], ['unexpected', 'no rule yet'], ['expected', 'allowed, kept quiet']]
+      .map(function (x) { return '<div class="stat"><div class="l">' + LABEL[x[0]] + '</div><div class="n">' + (c[x[0]] || 0) + '</div><div class="s">' + x[1] + '</div></div>'; }).join('') +
+      '<div class="stat"><div class="l">mosaic risk</div><div class="n">' + (r.mosaic.score || 0) + '<span style="font-size:15px;color:var(--muted)">/100</span></div><div class="s">' + r.mosaic.chains.length + ' attack chain(s)</div></div>' +
+      '<div class="stat"><div class="l">a v1-style scanner</div><div class="n">' + r.findings.length + '</div><div class="s">alerts: every match called a leak</div></div>';
+    $('#chains').innerHTML = r.graph.chains.length ? r.graph.chains.map(function (ch) {
+      return '<div class="chain"><h4>' + esc(ch.title) + '</h4><div class="meta">' + esc(ch.why) + '.</div>' +
+        (ch.only_expected ? '<div style="margin-top:6px"><span class="allowed-only">only from places you allowed</span></div>' : '') +
+        '<div class="meta" style="margin-top:6px">Break it: remove your <b>' + esc(ch.break_kinds.join(' / ')) + '</b> from ' + esc(ch.break_hosts.slice(0, 3).join(', ')) + '</div>' +
+        (ch.techniques.length ? '<div class="meta" style="margin-top:4px">ATT&amp;CK ' + ch.techniques.map(function (t) { return t.url ? '<a href="' + esc(t.url) + '" target="_blank" rel="noreferrer">' + esc(t.id) + '</a>' : esc(t.id); }).join(' · ') + '</div>' : '') + '</div>';
+    }).join('') : '<div class="empty">No combination completes a known attack chain.</div>';
+    $('#findings').innerHTML = r.findings.length ? r.findings.map(function (f) {
+      var sev = ''; for (var i = 0; i < 5; i++) sev += '<i class="' + (f.severity > i * 20 ? 'on' : '') + '"></i>';
+      return '<details class="f"><summary><span><span class="v ' + f.verdict + '">' + LABEL[f.verdict] + '</span></span><span class="hide-sm"><span class="sevbar">' + sev +
+        '</span></span><b class="hide-sm">' + esc(f.attr_id) + '</b><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(f.host) +
+        '</span><span class="hide-sm" style="color:var(--muted);font-size:12px">' + esc((f.categories || []).join(', ')) + '</span></summary><div class="body">' +
+        '<div style="word-break:break-all">' + esc(f.url) + ' <span style="color:var(--muted)">· ' + esc(f.kind) + ' · severity ' + f.severity + ' · confidence ' + Math.round(f.confidence * 100) + '%</span></div>' +
+        '<div class="snip">' + esc(f.snippet) + '</div><div><div class="lbl">Why</div><ul class="tight">' + f.reasons.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
+        (f.actions.length ? '<div><div class="lbl">What to do</div><ul class="tight">' + f.actions.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' : '') +
+        (f.techniques.length ? '<div><div class="lbl">MITRE ATT&amp;CK</div><ul class="tight">' + f.techniques.map(function (t) { return '<li><a href="' + esc(t.url) + '" target="_blank" rel="noreferrer">' + esc(t.id) + '</a> ' + esc((t.parent ? t.parent + ': ' : '') + t.name) + ' <span style="color:var(--muted)">(' + esc((t.tactics || []).join(', ')) + ')</span></li>'; }).join('') + '</ul></div>' : '') +
+        '</div></details>';
+    }).join('') : '<div class="empty">None of your data appears on these pages.</div>';
+    drawGraph(r.graph);
+    $('#results').scrollIntoView({behavior: 'smooth', block: 'start'});
+  }
+
+  // ---------- radial map (same layout as the Atlas)
+  var NS = 'http://www.w3.org/2000/svg';
+  function el(tag, a, p) { var e = document.createElementNS(NS, tag); for (var k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
+  var lastGraph;
+  function drawGraph(g) {
+    lastGraph = g;
+    var svg = $('#graph'), box = svg.getBoundingClientRect(), W = Math.max(box.width, 320), H = Math.max(box.height, 460);
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.innerHTML = '';
+    var cx = W / 2, cy = H / 2 - 6, m = Math.min(W, H), r1 = m * 0.17, r2 = m * 0.36, ang = {};
+    g.attrs.forEach(function (a, i) { ang[a.id] = -Math.PI / 2 + 2 * Math.PI * i / Math.max(g.attrs.length, 1); });
+    var ha = {}; g.edges.forEach(function (e) { (ha[e.h] = ha[e.h] || []).push(e.a); });
+    var hosts = g.hosts.slice();
+    hosts.forEach(function (h) { var sx = 0, sy = 0; (ha[h.id] || []).forEach(function (a) { sx += Math.cos(ang[a]); sy += Math.sin(ang[a]); }); h._p = Math.atan2(sy, sx || 1e-6); });
+    hosts.sort(function (a, b) { return a._p - b._p; });
+    var n = hosts.length, ox = 0, oy = 0;
+    hosts.forEach(function (h, i) { var d = h._p - 2 * Math.PI * i / n; ox += Math.cos(d); oy += Math.sin(d); });
+    var off = Math.atan2(oy, ox);
+    var A = {}, H2 = {};
+    g.attrs.forEach(function (a) { a._x = cx + r1 * Math.cos(ang[a.id]); a._y = cy + r1 * Math.sin(ang[a.id]); A[a.id] = a; });
+    hosts.forEach(function (h, i) { h._a = off + 2 * Math.PI * i / Math.max(n, 1); h._x = cx + r2 * Math.cos(h._a); h._y = cy + r2 * Math.sin(h._a); H2[h.id] = h; });
+    el('circle', {cx: cx, cy: cy, r: r1, fill: 'none', stroke: '#cfe0d6', 'stroke-dasharray': '2 4'}, svg);
+    el('circle', {cx: cx, cy: cy, r: r2, fill: 'none', stroke: '#cfe0d6', 'stroke-dasharray': '2 4'}, svg);
+    var gE = el('g', {}, svg), gN = el('g', {}, svg), items = [];
+    g.attrs.forEach(function (a) { el('line', {x1: cx, y1: cy, x2: a._x, y2: a._y, stroke: '#0b0b0b', opacity: .35}, gE); });
+    g.edges.forEach(function (e) {
+      var a = A[e.a], h = H2[e.h]; if (!a || !h) return;
+      var mx = (a._x + h._x) / 2 + (cx - (a._x + h._x) / 2) * 0.18, my = (a._y + h._y) / 2 + (cy - (a._y + h._y) / 2) * 0.18;
+      var st = {compromise: ['#0b0b0b', 3.5, ''], violation: ['#0e5a36', 2.5, ''], unexpected: ['#0e5a36', 2, '5 4'], expected: ['#cfe0d6', 1.6, ''], not_you: ['#cfe0d6', 1, '2 4']}[e.verdict];
+      var p = el('path', {d: 'M' + a._x + ',' + a._y + ' Q' + mx + ',' + my + ' ' + h._x + ',' + h._y, fill: 'none', stroke: st[0], 'stroke-width': st[1], 'stroke-dasharray': st[2]}, gE);
+      p._k = ['a:' + e.a, 'h:' + e.h]; items.push(p);
+    });
+    var you = el('g', {transform: 'translate(' + cx + ',' + cy + ')'}, gN);
+    el('rect', {x: -22, y: -14, width: 44, height: 28, fill: '#0b0b0b'}, you);
+    el('text', {y: 5, 'text-anchor': 'middle', fill: '#fff', style: 'font:15px var(--pixel)'}, you).textContent = 'you';
+    function node(k, x, y, size, sty, label, sub, right) {
+      var gg = el('g', {class: 'node', transform: 'translate(' + x + ',' + y + ')'}, gN);
+      el('rect', {x: -size / 2, y: -size / 2, width: size, height: size, fill: sty[0], stroke: sty[1], 'stroke-width': 2, 'stroke-dasharray': sty[2] || ''}, gg);
+      el('text', {class: 'node-label', x: right ? size / 2 + 6 : -size / 2 - 6, y: sub ? -1 : 4, 'text-anchor': right ? 'start' : 'end'}, gg).textContent = label;
+      if (sub) el('text', {class: 'node-sub', x: right ? size / 2 + 6 : -size / 2 - 6, y: 12, 'text-anchor': right ? 'start' : 'end'}, gg).textContent = sub;
+      gg._k = [k]; items.push(gg);
+      gg.addEventListener('mouseenter', function () { focus(k); }); gg.addEventListener('mouseleave', function () { focus(null); });
+    }
+    g.attrs.forEach(function (a) { node('a:' + a.id, a._x, a._y, 14, [a.verdict === 'compromise' ? '#0b0b0b' : a.verdict === 'violation' ? '#0e5a36' : '#fff', '#0b0b0b'], a.label, a.sub, Math.cos(ang[a.id]) >= -0.1); });
+    hosts.forEach(function (h) {
+      var sty = {compromise: ['#0b0b0b', '#0b0b0b'], violation: ['#0e5a36', '#0e5a36'], unexpected: ['#fff', '#0e5a36', '3 2'], expected: ['#eaf3ee', '#9fc2ad'], not_you: ['#fff', '#cfe0d6']}[h.verdict];
+      node('h:' + h.id, h._x, h._y, 10 + Math.round((h.severity || 0) / 12), sty, h.id.length > 28 ? h.id.slice(0, 26) + '…' : h.id, '', Math.cos(h._a) >= 0);
+    });
+    function focus(k) {
+      var rel = null;
+      if (k) { rel = {}; rel[k] = 1; g.edges.forEach(function (e) { if ('a:' + e.a === k || 'h:' + e.h === k) { rel['a:' + e.a] = 1; rel['h:' + e.h] = 1; } }); }
+      items.forEach(function (it) { it.classList.toggle('dim', !!rel && !it._k.every(function (x) { return rel[x]; })); });
+    }
+  }
+  var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (lastGraph && !$('#results').hidden) drawGraph(lastGraph); }, 150); });
+
+  boot();
+})();
+</script>
+</body>
+</html>

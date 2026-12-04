@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}History · reconCTI{% endblock %}
+{% block content %}
+<div class="wrap page">
+<h1 class="px">History</h1>
+<h2 class="px" style="margin-top:10px">Scans</h2>
+{% if not runs %}<div class="empty">No scans yet. <a href="/scan">Start one</a>.</div>{% else %}
+<div class="scroll"><table class="data">
+<tr><th>Run</th><th>Profile</th><th>Started</th><th>Status</th><th>Needs you</th><th>Allowed</th><th>New</th><th>Pages</th><th></th></tr>
+{% for r in runs %}{% set st = r.stats or {} %}{% set vc = st.verdicts or {} %}
+<tr><td>#{{ r.id }}</td><td>{{ r.profile }}</td><td>{{ r.started|ts }}</td><td>{{ r.status }}</td>
+<td>{{ vc.get('compromise', 0) + vc.get('violation', 0) + vc.get('unexpected', 0) }}</td><td>{{ vc.get('expected', 0) }}</td>
+<td>{{ st.new or 0 }}</td><td>{{ st.pages or 0 }}</td>
+<td>{% if r.status == 'running' %}<a href="/scan?run={{ r.id }}">watch</a>{% else %}<a href="/run/{{ r.id }}">atlas</a> · <a href="/run/{{ r.id }}/findings">findings</a> · <a href="/run/{{ r.id }}/export.pdf" title="Black-and-white report: sites with threat data, ATT&amp;CK techniques and mitigations">PDF</a>{% endif %}</td></tr>
+{% endfor %}
+</table></div>
+<p class="hint">PDF gives a printable black-and-white report of one scan: the sites where data that needs attention was found, the MITRE ATT&amp;CK techniques it enables, and a mitigation plan (written by your local Ollama model if "Second opinion from Ollama" is on in your settings, otherwise from reconCTI's built-in guidance).</p>{% endif %}
+
+<h2 class="px">Recon cases</h2>
+{% if not cases %}<div class="empty">No Recon cases yet. <a href="/recon">Start one</a>.</div>{% else %}
+<div class="scroll"><table class="data">
+<tr><th>Case</th><th>Name</th><th>Started</th><th>Status</th><th>Pages read</th><th>With targets</th><th></th></tr>
+{% for c in cases %}{% set s = c.stats or {} %}
+<tr><td>#{{ c.id }}</td><td>{{ c.title }}</td><td>{{ c.started|ts }}</td><td>{{ c.status }}</td><td>{{ s.pages or 0 }}</td><td>{{ s.evidence or 0 }}</td>
+<td><a href="/recon/{{ c.id }}">open</a>{% if c.status != 'running' %} · <a href="/recon/{{ c.id }}/report.pdf">PDF</a> · <a href="/recon/{{ c.id }}/evidence.zip">evidence pack</a>{% endif %}</td></tr>
+{% endfor %}
+</table></div>{% endif %}
+</div>
+{% endblock %}

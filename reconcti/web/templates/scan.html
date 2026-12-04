@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Scan · reconCTI{% endblock %}
+{% block content %}
+<div class="wrap page">
+{% if run_id %}
+  <h1 class="px">Scan #{{ run_id }}</h1>
+  <p class="lede" id="scan-status">Starting…</p>
+  <div class="progress" id="scan-progress" aria-hidden="true">{% for i in range(24) %}<i></i>{% endfor %}</div>
+  <div id="prompt" aria-live="assertive"></div>
+  <div class="form-row">
+    <button class="btn" type="button" id="stop-scan">Stop</button>
+    <a class="btn primary" id="open-atlas" href="/run/{{ run_id }}" hidden>Open the Atlas</a>
+  </div>
+  <pre class="log" id="log" aria-label="Scan log"></pre>
+{% else %}
+  <h1 class="px">New scan</h1>
+  {% if policy_error %}<div class="panel"><b>Your rules file can't be read:</b> {{ policy_error }} <a href="/rules">Fix it in My rules</a>.</div>
+  {% elif policy %}
+  <p class="lede">Scanning for {{ policy.owner }}: {{ policy.attributes|length }} piece(s) of data, {{ policy.sites|length }} starting site(s). Settings here apply to this scan only.</p>
+  <form method="post" action="/scan" class="panel">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="lbl">How to search</div>
+    <div class="form-row">
+      <label class="chk"><input type="radio" name="mode" value="scan" checked> Crawl my sites (and search, if ticked below)</label>
+      <label class="chk"><input type="radio" name="mode" value="hunt"> Hunt: let the built-in AI search and follow leads on its own</label>
+    </div>
+    <div class="form-row">
+      <input type="text" name="goal" maxlength="300" style="flex:1;min-width:260px" placeholder="Optional goal for the hunt, e.g. my work email in a data leak">
+    </div>
+    <div class="lbl">Where to look</div>
+    <div class="form-row">
+      <label class="chk"><input type="checkbox" name="discovery" {{ 'checked' if s.discovery }}> Search the web for new pages</label>
+      <select name="search_provider" aria-label="Search provider">
+        {% for p, l in [('duckduckgo', 'DuckDuckGo (free)'), ('brave', 'Brave Search API (key)'), ('searxng', 'Your SearXNG')] %}
+        <option value="{{ p }}" {{ 'selected' if s.search_provider == p }}>{{ l }}</option>{% endfor %}
+      </select>
+      <label class="chk"><input type="checkbox" name="discovery_onion" {{ 'checked' if s.discovery_onion }}> Dark web search (Ahmia)</label>
+      <label class="chk"><input type="checkbox" name="use_tor" {{ 'checked' if s.use_tor }}> Read .onion sites through Tor</label>
+      <label class="chk"><input type="checkbox" name="breach_lookup" {{ 'checked' if s.breach_lookup }}> Check breach databases ({{ s.breach_provider }})</label>
+    </div>
+    <div class="lbl">How to read</div>
+    <div class="form-row">
+      <label class="chk"><input type="checkbox" name="ocr" {{ 'checked' if s.ocr }}> Read text in images and scanned PDFs</label>
+      <label class="chk"><input type="checkbox" name="render_js" {{ 'checked' if s.render_js }}> Run page scripts (Playwright)</label>
+      <label class="chk"><input type="checkbox" name="login_prompt" {{ 'checked' if s.login_prompt }}> Ask me to log in when a page needs it</label>
+      <label class="chk"><input type="checkbox" name="brain" {{ 'checked' if s.brain != 'off' }}> Built-in AI (topics, page types, namesakes, smarter crawling)</label>
+      <label class="chk"><input type="checkbox" name="ai" {{ 'checked' if s.ai }}> Second opinion from Ollama</label>
+    </div>
+    <div class="form-row">
+      <label>Link depth <input type="number" name="depth" min="0" max="6" value="{{ s.depth }}" style="width:80px"></label>
+      <label>Page limit <input type="number" name="max_pages" min="1" max="2000" value="{{ s.max_pages }}" style="width:100px"></label>
+    </div>
+    <div class="lbl">Extra pages for this scan, one per line</div>
+    <textarea name="extra" style="min-height:90px" placeholder="https://forum.example/thread/123"></textarea>
+    <div class="lbl" style="margin-top:10px">Sites to log in to first, one login page per line</div>
+    <textarea name="logins" style="min-height:70px" placeholder="https://members.example/login"></textarea>
+    <p style="font-size:13px;color:var(--muted)">Logins and API keys are asked for during the scan, used once, and never saved. Logged-in pages are only read: reconCTI never posts, buys, downloads files or follows logout links.</p>
+    <button class="btn primary">Start scan</button>
+  </form>
+  {% else %}<div class="empty">No rules yet. Run <code>reconcti init</code> or open <a href="/rules">My rules</a>.</div>{% endif %}
+{% endif %}
+</div>
+{% endblock %}
+{% block scripts %}{% if run_id %}<script>RECON.scan({{ run_id }});</script>{% endif %}{% endblock %}

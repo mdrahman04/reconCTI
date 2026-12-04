@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}reconCTI · run #{{ run.id }}{% endblock %}
+{% block content %}
+{% set st = run.stats or {} %}{% set vc = st.verdicts or {} %}{% set mo = run.mosaic or {} %}
+<div class="wrap page">
+<h1 class="px">Run #{{ run.id }} · {{ run.owner }}</h1>
+<p class="lede">Profile <code>{{ run.profile }}</code> · started {{ run.started|ts }} · finished {{ run.finished|ts }} · {{ run.status }}{% if run.attack %} · {{ run.attack }}{% endif %}
+{% if not standalone %} · <a href="/run/{{ run.id }}">open the Atlas</a> · <a href="/run/{{ run.id }}/export.pdf">PDF report</a> · <a href="/run/{{ run.id }}/export.html">export</a>{% endif %}</p>
+
+<div class="stats panel" style="padding:0">
+  {% for v in ['compromise','violation','unexpected','expected','not_you'] %}
+  <div class="stat"><div class="l">{{ VERDICT_LABEL[v]|lower }}</div><div class="n">{{ vc.get(v, 0) }}</div></div>
+  {% endfor %}
+  <div class="stat"><div class="l">mosaic risk</div><div class="n">{{ mo.score or 0 }}</div></div>
+  <div class="stat"><div class="l">new</div><div class="n">{{ st.new or 0 }}</div></div>
+  <div class="stat"><div class="l">pages</div><div class="n">{{ st.pages or 0 }}</div><div class="s">{{ st.pages_failed or 0 }} failed{% if st.ocr_pages %} · {{ st.ocr_pages }} OCR{% endif %}</div></div>
+</div>
+
+{% if mo.chains %}
+<h2 class="px">Attack chains</h2>
+<p class="lede">{{ mo.note }}</p>
+{% for c in mo.chains %}
+<div class="panel">
+  <h3 style="margin:0 0 4px;font:600 16px var(--data)">{{ c.title }} {% if c.only_expected %}<span class="allowed-only">only from places you allowed</span>{% endif %}</h3>
+  <div style="color:var(--muted)">{{ c.why }}.</div>
+  <ul class="tight">{% for g in c.groups %}<li><b>{{ g.kinds|join(' / ') }}</b>: {% for s in g.sources[:4] %}<a href="{{ s.url }}" rel="noreferrer noopener" target="_blank">{{ s.url|truncate(60, true) }}</a> <span class="v {{ s.verdict }}">{{ s.verdict }}</span>{% if not loop.last %}, {% endif %}{% endfor %}{% if g.sources|length > 4 %} +{{ g.sources|length - 4 }} more{% endif %}</li>{% endfor %}</ul>
+  <div>Break it by removing your <b>{{ c.break_by.kinds|join(' / ') }}</b> from {% for u in c.break_by.remove[:5] %}<code>{{ u|truncate(70, true) }}</code>{% if not loop.last %}, {% endif %}{% endfor %}.</div>
+  {% if c.techniques %}<div style="font-size:13px;color:var(--muted);margin-top:4px">ATT&amp;CK: {% for t in c.techniques %}{% if t.url %}<a href="{{ t.url }}" target="_blank" rel="noreferrer">{{ t.id }} {{ t.name }}</a>{% else %}{{ t.id }}{% endif %}{% if not loop.last %} · {% endif %}{% endfor %}</div>{% endif %}
+</div>
+{% endfor %}
+{% endif %}
+
+<h2 class="px">Findings</h2>
+{% if not findings %}<div class="empty">Nothing matched your watched data on the pages read.</div>{% else %}
+<div class="filters">
+  {% for v in ['compromise','violation','unexpected','expected','not_you'] %}
+  <button type="button" class="chip vf" data-v="{{ v }}" aria-pressed="{{ 'false' if v == 'not_you' else 'true' }}">{{ VERDICT_LABEL[v]|lower }}</button>
+  {% endfor %}
+  <button type="button" class="chip allow" id="newonly" aria-pressed="false">new only</button>
+</div>
+{% for f in findings %}
+<details class="f" data-verdict="{{ f.verdict }}" data-new="{{ 1 if f.is_new else 0 }}">
+  <summary>
+    <span><span class="v {{ f.verdict }}">{{ VERDICT_LABEL[f.verdict] }}</span>{% if f.is_new and f.verdict != 'expected' %} <span class="new">new</span>{% endif %}</span>
+    <span class="hide-sm"><span class="sevbar" title="severity {{ f.severity }}">{% for i in range(5) %}<i class="{{ 'on' if f.severity > i * 20 }}"></i>{% endfor %}</span></span>
+    <b class="hide-sm">{{ f.attr_id }}</b>
+    <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ f.host }}</span>
+    <span class="hide-sm" style="color:var(--muted);font-size:12px">{{ f.categories|join(', ') }}</span>
+  </summary>
+  <div class="body">
+    <div><a href="{{ f.url }}" target="_blank" rel="noreferrer noopener" style="word-break:break-all">{{ f.url }}</a>
+      <span style="color:var(--muted)"> · {{ f.kind }} · severity {{ f.severity }} · confidence {{ '%.0f'|format(f.confidence * 100) }}% · {{ f.variant }}</span></div>
+    <div class="snip">{{ f.snippet }}</div>
+    <div><div class="lbl">Why</div><ul class="tight">{% for r in f.reasons %}<li>{{ r }}</li>{% endfor %}</ul></div>
+    {% if f.associated %}<div><div class="lbl">Also next to your data</div><ul class="tight">{% for a in f.associated %}<li>{{ a.reason }}: <code>{{ a.masked }}</code></li>{% endfor %}</ul></div>{% endif %}
+    {% if f.actions %}<div><div class="lbl">What to do</div><ul class="tight">{% for a in f.actions %}<li>{{ a }}</li>{% endfor %}</ul></div>{% endif %}
+    {% if f.techniques %}<div class="scroll"><div class="lbl">How an adversary uses it · MITRE ATT&amp;CK</div>
+      <table class="data"><tr><th>Technique</th><th>Tactic</th><th class="hide-sm">Mitigations</th></tr>
+      {% for t in f.techniques %}<tr><td><a href="{{ t.url }}" target="_blank" rel="noreferrer">{{ t.id }}</a> {% if t.parent %}{{ t.parent }}: {% endif %}{{ t.name }}</td><td>{{ t.tactics|join(', ') }}</td><td class="hide-sm" style="color:var(--muted)">{{ t.mitigations|join('; ') }}</td></tr>{% endfor %}
+      </table></div>{% endif %}
+    {% if f.reviewed %}<div style="color:var(--muted)">Your decision: {{ f.reviewed }}</div>{% endif %}
+    {% if f.ai %}<div style="color:var(--muted)">Local AI check: {{ f.ai[0].about_owner }} / {{ f.ai[0].page_type }} ({{ f.ai[0].model }})</div>{% endif %}
+  </div>
+</details>
+{% endfor %}
+{% endif %}
+
+{% if gone %}
+<h2 class="px">Gone since run #{{ st.previous_run }}</h2>
+<p class="lede">Found last time and not this time: taken down, or not reached this run.</p>
+<ul class="tight">{% for g in gone %}<li><span class="v {{ g.verdict }}">{{ g.verdict }}</span> {{ g.attr_id }} on <code>{{ g.url }}</code></li>{% endfor %}</ul>
+{% endif %}
+{% if st.breaches %}
+<h2 class="px">Known breaches</h2>
+<ul class="tight">{% for b in st.breaches %}<li><b>{{ b.attr_id }}</b>: {{ b.breaches|join(', ') if b.breaches else 'no known breaches' }}</li>{% endfor %}</ul>
+{% endif %}
+{% if not standalone and run.log %}
+<h2 class="px">Run log</h2>
+<pre class="log">{{ run.log }}</pre>
+{% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  var chips = document.querySelectorAll('.vf'), newonly = document.getElementById('newonly');
+  function on(b) { return b.getAttribute('aria-pressed') === 'true'; }
+  function apply() {
+    var show = {}; chips.forEach(function (b) { show[b.dataset.v] = on(b); });
+    document.querySelectorAll('details.f').forEach(function (d) {
+      d.hidden = !(show[d.dataset.verdict] && (!newonly || !on(newonly) || d.dataset.new === '1'));
+    });
+  }
+  [].slice.call(chips).concat(newonly ? [newonly] : []).forEach(function (b) {
+    b.addEventListener('click', function () { b.setAttribute('aria-pressed', on(b) ? 'false' : 'true'); apply(); });
+  });
+  apply();
+})();
+</script>
+{% endblock %}

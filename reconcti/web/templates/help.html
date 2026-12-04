@@ -1,0 +1,240 @@
+{% extends "base.html" %}
+{% block title %}Help · reconCTI{% endblock %}
+{% block content %}
+<div class="wrap page">
+<h1 class="px">Help</h1>
+<p class="lede">How to use every part of this website. Everything here runs on your own computer; the command-line
+guide is in the project's README.</p>
+<div class="help">
+<nav class="toc" aria-label="Contents">
+  <a href="#start">Getting started</a>
+  <a href="#rules">My rules</a>
+  <a href="#scan">Scan</a>
+  <a href="#atlas">Atlas</a>
+  <a href="#recon">Recon</a>
+  <a href="#history">History and reports</a>
+  <a href="#attack">ATT&amp;CK</a>
+  <a href="#passwords">Passwords</a>
+  <a href="#ai">The AI helpers</a>
+  <a href="#privacy">Privacy and safety</a>
+  <a href="#trouble">Troubleshooting</a>
+</nav>
+<div>
+
+<section id="start">
+<h2 class="px">Getting started</h2>
+<p>reconCTI looks for your own data on the web (and, if you choose, the dark web) and judges each place it is found
+against <b>your rules</b>: where that piece of data is meant to appear, and where it must never appear. The usual
+order is:</p>
+<ol>
+  <li><b>My rules</b>: list your data (names, emails, phone numbers, usernames, keywords) and say where each one is
+  allowed and where it is not. If you have no rules yet, run <code>reconcti init</code> in a terminal, or paste the
+  example into the editor on the My rules page.</li>
+  <li><b>Scan</b>: start a scan. It reads your starting sites and, if you tick it, searches the web.</li>
+  <li><b>Atlas</b>: see where your data is, what needs you, and which attack chains it makes possible.</li>
+  <li><b>History</b>: go back to earlier scans and print a PDF report.</li>
+</ol>
+<p>To look into somebody else (for example a company that copied your work and the people involved), use
+<b>Recon</b> instead: it does not need your rules at all.</p>
+<p>Press <code>Ctrl K</code> (or the <b>Jump</b> button) on any page to jump to a page, site or rule by typing a few letters.</p>
+</section>
+
+<section id="rules">
+<h2 class="px">My rules</h2>
+<p>Each card is one piece of your data. Under <b>Allowed here</b> and <b>Never here</b> you can tap suggested places
+to switch them on or off; changes are saved at once to your rules file (<code>{{ policy_path }}</code>). To add your
+own place, type it in the box under the card and press <b>Allow</b> or <b>Never</b>.</p>
+<h3>How to write a place</h3>
+<dl>
+  <dt><code>example.com</code></dt><dd>that site and all its subdomains</dd>
+  <dt><code>uni.ac.uk/staff/*</code></dt><dd>a part of a site (a URL pattern)</dd>
+  <dt><code>category:paste</code></dt><dd>a kind of site: paste, breach, data_broker, forum, social, code, academic, news,
+  search, onion, cloud_doc, gov, personal_site</dd>
+  <dt><code>onion</code></dt><dd>any .onion (dark web) site</dd>
+  <dt><code>*</code></dt><dd>anywhere</dd>
+</dl>
+<h3>Kinds of data</h3>
+<p>Personal kinds: name, email, phone, username, address, dob (date of birth), national_id, passport, card,
+bank_account, password, employer, other. Names are also matched with initials, reordered parts and an unlisted
+middle name; emails and numbers are matched in their common written forms.</p>
+<p>Watch kinds, for things that are not personal data:</p>
+<dl>
+  <dt>keyword</dt><dd>a project codename or unique phrase. Spelling tricks (l33t, s.p.a.c.e.s) are seen through;
+  one-letter typos only with <code>typos: true</code>.</dd>
+  <dt>pattern</dt><dd><code>regex:...</code> for key formats, <code>cidr:10.1.0.0/16</code> for your IP ranges, or
+  <code>lookalike:yourdomain.com</code> for look-alike domains.</dd>
+  <dt>topic</dt><dd>a name near signal words, e.g. your company within 25 words of "leak", "dump" or "credentials"
+  (<code>near</code>), or described in a sentence for the built-in AI (<code>describe</code>).</dd>
+</dl>
+<p><b>Edit the rules file directly</b> at the bottom of the page shows the whole file. It is checked before it is
+saved; if something is wrong you see why and nothing is overwritten.</p>
+</section>
+
+<section id="scan">
+<h2 class="px">Scan</h2>
+<p>The Scan page shows whose data will be looked for and how many starting sites there are. The settings on this
+page apply to this scan only; your saved settings do not change.</p>
+<h3>How to search</h3>
+<dl>
+  <dt>Crawl my sites</dt><dd>reads the starting sites in your rules (and the extra pages you add), following their links
+  up to the link depth, one step onto other sites at most. If <b>Search the web for new pages</b> is ticked, it also
+  searches for your data first.</dd>
+  <dt>Hunt</dt><dd>lets the built-in AI plan searches, rank the results by meaning, read the best ones and follow the
+  most promising links, round after round. Add a goal in plain words to steer it.</dd>
+</dl>
+<h3>Options</h3>
+<dl>
+  <dt>Search provider</dt><dd>DuckDuckGo needs nothing. Brave Search needs an API key (asked for during the scan,
+  used once, never saved). SearXNG uses your own instance.</dd>
+  <dt>Dark web search / Tor</dt><dd>searches the Ahmia onion index; reading .onion pages needs Tor running on your
+  computer (<code>reconcti tor-check</code> tests it).</dd>
+  <dt>Breach databases</dt><dd>asks XposedOrNot (or Have I Been Pwned, with a key) about your email addresses. This
+  sends your emails to that service.</dd>
+  <dt>Read text in images</dt><dd>OCR for screenshots, images and scanned PDFs.</dd>
+  <dt>Run page scripts</dt><dd>renders pages that need JavaScript (needs Playwright).</dd>
+  <dt>Ask me to log in</dt><dd>when a page needs a login, the scan asks you. You can log in yourself in a browser
+  window, type a username and password for this scan only, or skip the site.</dd>
+  <dt>Built-in AI / Ollama</dt><dd>see <a href="#ai">The AI helpers</a>.</dd>
+  <dt>Link depth, page limit</dt><dd>how far to follow links, and the most pages to read.</dd>
+</dl>
+<p>While a scan runs you see its log. If it needs a login or an API key, a box appears at the top; the scan waits
+for you. <b>Stop</b> finishes the pages in progress and keeps what was found. When it is done, press
+<b>Open the Atlas</b>.</p>
+</section>
+
+<section id="atlas">
+<h2 class="px">Atlas</h2>
+<p>The Atlas opens on your latest scan. The numbers along the top count what needs you, each verdict, the mosaic
+risk and the pages read.</p>
+<dl>
+  <dt>Compromise</dt><dd>breach-shaped evidence: a combo list or dump, or a secret next to your login.</dd>
+  <dt>Violation</dt><dd>found where your rules say it must never be.</dd>
+  <dt>Unexpected</dt><dd>no rule covers that place yet.</dd>
+  <dt>Allowed</dt><dd>found where you said it belongs; kept quiet, but counted in the mosaic.</dd>
+  <dt>Not you</dt><dd>the AI judged the page to be about someone else with the same name.</dd>
+</dl>
+<h3>The map</h3>
+<p>Your data is on one side and the sites that show it on the other; the line style shows the verdict. Click a site
+to see its details in the <b>Site</b> tab. <b>Needs you</b> hides the rest. <b>Simulate removal</b> lets you click
+sites to see which attack chains would break if your data were removed there.</p>
+<h3>The tabs on the right</h3>
+<dl>
+  <dt>To do</dt><dd>one task per site or account: <b>Draft request</b> writes a removal letter (GDPR or CCPA) for you
+  to send, <b>Done</b> and <b>Later</b> track your progress, <b>Not me</b> marks a namesake. On a site with no rule
+  yet, <b>Allow here</b> and <b>Never here</b> write the rule for you.</dd>
+  <dt>Chains</dt><dd>attack chains that the found pieces complete together (for example SIM swap or account takeover),
+  and the cheapest way to break each one.</dd>
+  <dt>Site</dt><dd>everything found on the site you clicked.</dd>
+  <dt>Ask</dt><dd>questions about the scan in plain words. With Ollama on, a local model answers; otherwise reconCTI's
+  rules do.</dd>
+</dl>
+<p>Under the to-do list: <b>All findings</b> (every finding with its evidence and reasons), and the
+<b>PDF report</b>, <b>HTML</b> and <b>JSON</b> exports.</p>
+</section>
+
+<section id="recon">
+<h2 class="px">Recon</h2>
+<p>Recon investigates other people or an organisation using public pages, independent of your own rules. For
+example: a company presented your work as its own, and you know a few people involved.</p>
+<ol>
+  <li>Give the case a name and, optionally, a sentence saying what you are looking for. The built-in AI uses it to rank
+  pages and links.</li>
+  <li>Fill in what you know, one per line: people, organisations, keywords or phrases (a project name, a distinctive
+  phrase from your work), emails, usernames and phone numbers. Company names also match without "Ltd", "Inc" and
+  similar endings.</li>
+  <li>Add start pages if you know where to look (the company's news page, a conference programme). Choose <b>Search
+  the web</b> to also search and follow leads, or <b>Only read my start pages</b>.</li>
+  <li>Tick the lawful-use box and press <b>Start Recon</b>. The case page shows the log while it runs.</li>
+</ol>
+<p>The result lists every page where a target appears, grouped by site. Pages that show two or more targets together
+(a person <i>and</i> the company <i>and</i> your project's name) come first and are marked; a page with one name only
+may be about a namesake. For each page you get the address, when it was read (UTC), the server's last-modified date if
+it gave one, the SHA-256 of exactly what the server sent, the targets found, and the text around them.</p>
+<dl>
+  <dt>PDF report</dt><dd>a printable black-and-white evidence report.</dd>
+  <dt>Evidence pack</dt><dd>a .zip with the PDF, a JSON record, a text copy of every page and a SHA256SUMS file, so a
+  copy can be checked later.</dd>
+  <dt>JSON</dt><dd>the records only, for other tools.</dd>
+</dl>
+<p>Recon does not log in, look up breach databases, visit .onion sites, post or download files, score anyone or write
+removal letters. robots.txt and rate limits are respected. Use it only for a lawful purpose and check the
+data-protection law that applies to you before keeping or sharing personal data about others.</p>
+</section>
+
+<section id="history">
+<h2 class="px">History and reports</h2>
+<p>History lists every scan with its counts. For a finished scan: <b>atlas</b> opens it on the map,
+<b>findings</b> shows every finding, and <b>PDF</b> downloads the printable report. Below the scans are your Recon
+cases, with their PDF and evidence pack.</p>
+<h3>What the scan PDF contains</h3>
+<ol>
+  <li><b>Sites with potential threat data</b>: only findings that need attention (compromise, violation, unexpected),
+  grouped by site, with the verdict, the kind of data, the page and why. Values are masked. Places you allowed and
+  namesakes are left out.</li>
+  <li><b>MITRE ATT&amp;CK</b>: the techniques an attacker could use with that data, their tactics and how many sites
+  feed each one, and the attack chains that are complete.</li>
+  <li><b>Mitigations</b>: a prioritised plan, then site-specific actions and the official ATT&amp;CK mitigations. If
+  <b>Second opinion from Ollama</b> is on in your settings (<code>ai: true</code>) and Ollama is running, the plan is
+  written by your local model and labelled so; only kinds of data, sites and verdicts are given to it, never the
+  values. Otherwise the plan comes from reconCTI's built-in guidance.</li>
+</ol>
+</section>
+
+<section id="attack">
+<h2 class="px">ATT&amp;CK</h2>
+<p>Search the MITRE ATT&amp;CK Enterprise techniques by ID (<code>T1589</code>) or by name (<code>phishing</code>), with
+their tactics and mitigations. reconCTI keeps a local copy and refreshes it every 30 days; <b>Update now</b> downloads
+the latest one.</p>
+</section>
+
+<section id="passwords">
+<h2 class="px">Passwords</h2>
+<p>Checks whether a password appears in known breaches, using Have I Been Pwned's k-anonymity service: only the first 5
+characters of the password's SHA-1 hash are sent. The password never leaves your computer and is not stored.</p>
+</section>
+
+<section id="ai">
+<h2 class="px">The AI helpers</h2>
+<dl>
+  <dt>Built-in AI</dt><dd>a small sentence-embedding model (all-MiniLM-L6-v2) that runs inside reconCTI on your computer. It
+  matches topics by meaning, tells what kind of site a page is, separates you from namesakes, ranks links so a small
+  page budget finds more, and drives Hunt and Recon. It is downloaded once (about 90 MB);
+  <code>reconcti ai status</code> shows whether it is ready.</dd>
+  <dt>Ollama (optional)</dt><dd>a larger local model for a second opinion on findings, for the Ask tab and for writing
+  the PDF mitigation plan. Install it from ollama.com, run <code>ollama pull llama3.2:3b</code>, and tick
+  <b>Second opinion from Ollama</b> (or set <code>ai: true</code>).</dd>
+</dl>
+<p>Neither sends your data anywhere. Every change an AI makes is written into the finding's reasons.</p>
+</section>
+
+<section id="privacy">
+<h2 class="px">Privacy and safety</h2>
+<ul>
+  <li>Your rules, the database and reports stay in <code>~/.reconcti</code> on this computer, readable only by you.</li>
+  <li>Logins and API keys are used for one scan and never saved.</li>
+  <li>Logged-in pages are only read: reconCTI never posts, buys, downloads files or follows logout links.</li>
+  <li>robots.txt and per-site rate limits are respected.</li>
+  <li>The website only answers this computer. Every form is protected against cross-site requests.</li>
+  <li>Data leaves your computer only when you choose it: web searches (the search words), breach lookups (your emails)
+  and the password check (a 5-character hash prefix).</li>
+</ul>
+</section>
+
+<section id="trouble">
+<h2 class="px">Troubleshooting</h2>
+<dl>
+  <dt>"Your rules file can't be read"</dt><dd>open My rules; the message says which line is wrong.</dd>
+  <dt>Few or no pages found</dt><dd>add starting sites, tick web search, raise the page limit, or try Hunt.</dd>
+  <dt>Built-in AI could not be loaded</dt><dd>run <code>reconcti ai setup</code>; on an offline machine use
+  <code>reconcti ai setup --from FOLDER</code>.</dd>
+  <dt>OCR not installed</dt><dd>in the reconCTI folder, run <code>pip install -e ".[ocr]"</code>.</dd>
+  <dt>.onion pages skipped</dt><dd>start Tor and tick "Read .onion sites through Tor"; check with
+  <code>reconcti tor-check</code>.</dd>
+  <dt>Search returns nothing</dt><dd>DuckDuckGo sometimes limits automated searches. Wait, or use Brave Search or your
+  own SearXNG.</dd>
+</dl>
+</section>
+</div>
+</div>
+</div>
+{% endblock %}

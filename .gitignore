@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# reconCTI output that may contain personal data: never commit it
+*.db
+*.db-wal
+*.db-shm
+policy.yaml
+reconcti-demo-report.html
+reconcti-run-*.html
+reconcti-run-*.json
+reconcti-run-*.pdf
+reconcti-case-*
+
+# editors and OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Recon · reconCTI{% endblock %}
+{% block content %}
+<div class="wrap page">
+<h1 class="px">Recon</h1>
+<p class="lede">Look into other people or an organisation, independent of your own rules. Give the names, the company and
+the words that describe what you are looking for. reconCTI searches and reads public pages, and keeps a dated,
+checksummed record of every page where they appear, ready to print or export as evidence.</p>
+<form method="post" action="/recon" class="panel">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="grid2">
+    <label class="field"><span class="lbl">Case name</span>
+      <input type="text" name="title" maxlength="200" placeholder="Acme Labs and the Falcon method"></label>
+    <label class="field"><span class="lbl">What are you looking for? (optional)</span>
+      <input type="text" name="goal" maxlength="300" placeholder="Acme Labs presenting my radar method as their own"></label>
+  </div>
+  <p class="hint">One per line. Fill in only what you know; two or more kinds (a person and the company) give the strongest evidence.</p>
+  <div class="grid2">
+    <label class="field"><span class="lbl">People</span>
+      <textarea name="people" class="short" placeholder="John Smith&#10;Mary O'Neil"></textarea></label>
+    <label class="field"><span class="lbl">Organisations</span>
+      <textarea name="orgs" class="short" placeholder="Acme Labs Ltd"></textarea></label>
+    <label class="field"><span class="lbl">Keywords or phrases</span>
+      <textarea name="keywords" class="short" placeholder="Project Falcon&#10;adaptive radar sweep"></textarea></label>
+    <label class="field"><span class="lbl">Start pages (optional)</span>
+      <textarea name="sites" class="short" placeholder="https://acmelabs.example/news"></textarea></label>
+    <label class="field"><span class="lbl">Email addresses</span>
+      <textarea name="emails" class="short" placeholder="press@acmelabs.example"></textarea></label>
+    <label class="field"><span class="lbl">Usernames / handles</span>
+      <textarea name="usernames" class="short" placeholder="acme_labs"></textarea></label>
+    <label class="field"><span class="lbl">Phone numbers</span>
+      <textarea name="phones" class="short" placeholder="+44 20 7946 0000"></textarea></label>
+  </div>
+  <div class="lbl" style="margin-top:12px">How to look</div>
+  <div class="form-row">
+    <label class="chk"><input type="radio" name="mode" value="search" checked> Search the web and follow the best leads</label>
+    <label class="chk"><input type="radio" name="mode" value="sites"> Only read my start pages and their links</label>
+    <select name="search_provider" aria-label="Search provider">
+      {% for p, l in [('duckduckgo', 'DuckDuckGo (free)'), ('brave', 'Brave Search API (BRAVE_API_KEY)'), ('searxng', 'Your SearXNG')] %}
+      <option value="{{ p }}" {{ 'selected' if provider == p }}>{{ l }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="form-row">
+    <label class="chk"><input type="checkbox" name="brain" checked> Built-in AI ranks pages and links by meaning</label>
+    <label class="chk"><input type="checkbox" name="ocr"> Read text in images and scanned PDFs</label>
+    <label class="chk"><input type="checkbox" name="render_js"> Run page scripts (Playwright)</label>
+    <label>Page limit <input type="number" name="max_pages" min="5" max="1000" value="80" style="width:90px"></label>
+    <label>Link depth <input type="number" name="depth" min="0" max="4" value="2" style="width:70px"></label>
+  </div>
+  <label class="chk" style="margin:8px 0 4px"><input type="checkbox" name="lawful" required> I have a lawful reason for this search, such as collecting evidence for a dispute.</label>
+  <p class="hint">{{ lawful }} Recon never logs in, looks up breach databases, visits .onion sites, posts or downloads
+  files, and it does not score people or write removal letters.</p>
+  <button class="btn primary">Start Recon</button>
+</form>
+
+<h2 class="px">Past cases</h2>
+{% if not cases %}<div class="empty">No Recon cases yet.</div>{% else %}
+<div class="scroll"><table class="data">
+<tr><th>Case</th><th>Name</th><th>Started</th><th>Status</th><th>Pages read</th><th>With targets</th><th></th></tr>
+{% for c in cases %}{% set s = c.stats or {} %}
+<tr><td>#{{ c.id }}</td><td>{{ c.title }}</td><td>{{ c.started|ts }}</td><td>{{ c.status }}</td><td>{{ s.pages or 0 }}</td><td>{{ s.evidence or 0 }}</td>
+<td><a href="/recon/{{ c.id }}">open</a>{% if c.status != 'running' %} · <a href="/recon/{{ c.id }}/report.pdf">PDF</a> · <a href="/recon/{{ c.id }}/evidence.zip">evidence pack</a>{% endif %}</td></tr>
+{% endfor %}
+</table></div>{% endif %}
+</div>
+{% endblock %}

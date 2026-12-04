@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Removal request · {{ host }}{% endblock %}
+{% block content %}
+<div class="wrap page">
+<h1 class="px">Ask {{ host }} to delete your data</h1>
+<p class="lede">A draft you can copy into the site's privacy contact form or email. Check it first; reconCTI does not send anything.
+Law: <a href="/request?run={{ run.id }}&host={{ host|urlencode }}&law=gdpr">{{ '[UK/EU GDPR]' if law == 'gdpr' else 'UK/EU GDPR' }}</a> · <a href="/request?run={{ run.id }}&host={{ host|urlencode }}&law=ccpa">{{ '[California CCPA]' if law == 'ccpa' else 'California CCPA' }}</a></p>
+<div class="panel">
+  <div class="lbl">Subject</div><p id="req-subject" style="margin-top:2px">{{ letter.subject }}</p>
+  <div class="lbl">Message</div><div class="snip" id="req-body">{{ letter.body }}</div>
+  <div class="form-row"><button class="btn primary" type="button" data-copy="#req-subject,#req-body">Copy</button><a class="btn ghost" href="/run/{{ run.id }}">Back to the Atlas</a></div>
+</div>
+</div>
+{% endblock %}

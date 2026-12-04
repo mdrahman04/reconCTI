@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}My rules · reconCTI{% endblock %}
+{% block content %}
+<div class="wrap page">
+<h1 class="px">My rules</h1>
+<p class="lede">For each piece of your data, say where it is meant to appear and where it must never appear. Tap a suggestion to switch it on or off; changes are saved straight away to <code>{{ policy_path }}</code>. These are places people commonly choose, not a judgement that a site is safe.</p>
+{% if error %}<div class="panel"><b>{{ error }}</b></div>{% endif %}
+{% if policy_error and not error %}<div class="panel"><b>Your rules file can't be read:</b> {{ policy_error }}</div>{% endif %}
+{% if policy %}
+{% for a in policy.attributes %}{% set sg = sugg.get(a.id) %}
+<div class="attr-card" data-attr="{{ a.id }}">
+  <h3>{{ a.id }} <span style="font-weight:400;color:var(--muted)">· {{ a.kind }} · {{ a.values|length }} value(s)</span></h3>
+  {% if sg %}
+  <div class="lbl" style="margin-top:10px">Allowed here</div>
+  <div class="chips">
+    {% for it in sg.allow %}<button type="button" class="chip allow rule" data-side="allow" data-rule="{{ it.rule }}" aria-pressed="{{ 'true' if it.on else 'false' }}" title="{{ it.why }}">{{ it.label }}{% if not it.on and it.rule in sg.default_allow %} ·suggested{% endif %}</button>{% endfor %}
+    {% for r in a.expected if r not in sg.allow|map(attribute='rule')|list %}<button type="button" class="chip allow rule" data-side="allow" data-rule="{{ r }}" aria-pressed="true">{{ r }}</button>{% endfor %}
+  </div>
+  <div class="lbl">Never here</div>
+  <div class="chips">
+    {% for it in sg.block %}<button type="button" class="chip rule" data-side="block" data-rule="{{ it.rule }}" aria-pressed="{{ 'true' if it.on else 'false' }}" title="{{ it.why }}">{{ it.label }}{% if not it.on and it.rule in sg.default_block %} ·suggested{% endif %}</button>{% endfor %}
+    {% for r in a.forbidden if r not in sg.block|map(attribute='rule')|list %}<button type="button" class="chip rule" data-side="block" data-rule="{{ r }}" aria-pressed="true">{{ r }}</button>{% endfor %}
+  </div>
+  <form class="form-row add-rule" style="margin:4px 0 0">
+    <input type="text" name="rule" placeholder="example.com, category:forum, *.ac.uk/staff/*" aria-label="Add a rule" style="flex:1;min-width:0">
+    <button class="btn small" data-side="allow">Allow</button><button class="btn small" data-side="block">Never</button>
+  </form>
+  {% endif %}
+</div>
+{% endfor %}
+{% endif %}
+<details class="panel soft" {{ 'open' if error or not policy }}>
+  <summary class="px" style="cursor:pointer">Edit the rules file directly</summary>
+  <p style="font-size:13px;color:var(--muted)">Rules: a domain (<code>example.com</code>), a URL pattern (<code>*.ac.uk/staff/*</code>), a category (<code>category:paste</code>), <code>onion</code>, or <code>*</code> for everywhere. A specific allowed rule beats a broad forbidden one. Categories: {{ categories|join(', ') }}.</p>
+  <form method="post" action="/rules">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <textarea name="yaml" spellcheck="false" aria-label="Rules file">{{ text }}</textarea>
+    <div class="form-row"><button class="btn primary">Save</button></div>
+  </form>
+</details>
+</div>
+{% endblock %}
+{% block scripts %}<script>RECON.rules();</script>{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="wrap page">
+  <h1 class="px">Map where your data is</h1>
+  <p class="lede">reconCTI finds your name, emails, handles and numbers on the web and the dark web, then judges each one against your own rules: where it is meant to appear, and where it must not.</p>
+  {% if policy_error %}<div class="panel"><b>Your rules file can't be read.</b> {{ policy_error }}<br><a href="/rules">Open My rules</a></div>{% endif %}
+  <div class="panel">
+    <div class="lbl">1 · Rules</div>
+    <p>{% if policy %}Watching {{ policy.attributes|length }} piece(s) of data for {{ policy.owner }}. <a href="/rules">Review the suggested allow and block lists</a>.{% else %}Run <code>reconcti init</code> in a terminal, or write your rules in <a href="/rules">My rules</a>.{% endif %}</p>
+    <div class="lbl">2 · Scan</div>
+    <p><a class="btn primary" href="/scan">Start a scan</a></p>
+    <div class="lbl">Just looking?</div>
+    <p>Run <code>reconcti demo</code> for a safe scan of a made-up person on local test sites.</p>
+  </div>
+</div>
+{% endblock %}

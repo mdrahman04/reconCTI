@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "reconcti"
+version = "2.1.0"
+description = "Context-aware exposure intelligence from passive reconnaissance: find where your data appears online, judge it against your own rules, map it to MITRE ATT&CK, and collect evidence."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Mohammed Mahir Rahman" }]
+keywords = ["osint", "cti", "threat-intelligence", "privacy", "reconnaissance", "mitre-attack", "data-exposure"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Topic :: Security",
+    "Environment :: Web Environment",
+    "Environment :: Console",
+]
+dependencies = [
+    "requests>=2.31",
+    "PySocks>=1.7",
+    "beautifulsoup4>=4.12",
+    "lxml>=5.0",
+    "PyYAML>=6.0",
+    "Flask>=3.0",
+    "numpy>=1.24",
+    "onnxruntime>=1.16",
+    "tokenizers>=0.15",
+    "pypdf>=4.0",
+    "fpdf2>=2.7.8",
+]
+
+[project.optional-dependencies]
+js = ["playwright>=1.40"]
+ocr = ["rapidocr_onnxruntime>=1.2", "pypdfium2>=4.0", "Pillow>=10.0"]
+all = ["playwright>=1.40", "rapidocr_onnxruntime>=1.2", "pypdfium2>=4.0", "Pillow>=10.0"]
+
+[project.scripts]
+reconcti = "reconcti.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["reconcti*"]
+
+[tool.setuptools.package-data]
+reconcti = ["data/*.json", "data/fonts/*", "web/templates/*.html", "web/static/*"]
