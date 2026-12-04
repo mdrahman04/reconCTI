@@ -132,7 +132,7 @@ def build(repo: str, out: str) -> str:
     html = (html.replace("/*__CSS__*/", css)
                 .replace("/*__BUNDLE__*/", data)
                 .replace("/*__REPO_LINK__*/", f'<a href="{repo}" rel="noreferrer">GitHub</a>' if repo else "")
-                .replace("/*__REPO_GIT__*/", (repo + ".git") if repo else "https://github.com/YOU/reconCTI.git"))
+                .replace("/*__REPO_GIT__*/", (repo + ".git") if repo else "https://github.com/mdrahman04/reconCTI.git"))
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
         f.write(html)
