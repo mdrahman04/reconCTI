@@ -436,12 +436,7 @@ Logins
         web/            local web interface (Flask)
         data/           ATT&CK snapshot and report fonts
     docs/index.html     one-page browser demo for GitHub Pages
-    tools/              script that rebuilds docs/index.html
-
-To publish the browser demo, enable GitHub Pages for the "docs" folder. After
-changing the engine, rebuild it with:
-
-    python tools/build_pages.py --repo https://github.com/<account>/reconCTI
+    tools/              rebuilds docs/index.html
 
 
 11. Safety, privacy and ethics
